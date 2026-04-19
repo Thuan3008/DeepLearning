@@ -2,9 +2,9 @@ from ultralytics import YOLO
 import cv2
 
 # === 1. NẠP 2 MÔ HÌNH ===
-# YOLOv8n tự động tải từ mạng về ở lần chạy đầu tiên, cực nhẹ!
-model_xe = YOLO('yolov8n.pt') 
-model_mu = YOLO('E:\\HocKi6\\DeepLearning\\Helmet_Detection_YOLO\\runs\\detect\\helmet_yolo_v26\\weights\\best.pt') # File xịn của ông
+# YOLO tự động tải từ mạng về ở lần chạy đầu tiên, cực nhẹ!
+model_xe = YOLO('yolo26n.pt') 
+model_mu = YOLO('E:\\HocKi6\\DeepLearning\\Helmet_Detection_YOLO\\runs\\detect\\helmet_yolo_v26\\weights\\best.pt') # 
 
 # === 2. HÀM KIỂM TRA ĐẦU CÓ NẰM TRÊN XE KHÔNG ===
 def is_inside(head_box, moto_box):
@@ -23,7 +23,7 @@ def is_inside(head_box, moto_box):
     return False
 
 # === 3. XỬ LÝ ẢNH ===
-img_path = "E:\\HocKi6\\DeepLearning\\Helmet_Detection_YOLO\\src\\Video\\OIP.jpg" # Thay bằng ảnh ông muốn test
+img_path = "E:\\HocKi6\\DeepLearning\\Helmet_Detection_YOLO\\src\\Video\\scc.png" # Thay bằng ảnh ông muốn test
 frame = cv2.imread(img_path)
 
 # Bước A: Tìm xe máy (classes=[3] nghĩa là chỉ tìm motorcycle)
@@ -52,8 +52,11 @@ if len(results_mu[0].boxes) > 0:
         if ngoi_tren_xe and cls_id == 1:
             x1, y1, x2, y2 = map(int, box_mu)
             cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 255), 2)
-            cv2.putText(frame, f"VI PHAM: {conf_mu:.2f}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,255), 2)
-            print("🚨 Đã bắt được một đối tượng đi xe máy không đội mũ!")
+            cv2.putText(frame, f"No Helmet: {conf_mu:.2f}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,255), 2)
+        elif ngoi_tren_xe and cls_id == 0:
+            x1, y1, x2, y2 = map(int, box_mu)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+            cv2.putText(frame, f"Helmet: {conf_mu:.2f}", (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,255,0), 2)
 
 # Hiển thị
 cv2.imshow("He Thong Phat Nguoi", frame)
